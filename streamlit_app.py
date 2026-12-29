@@ -121,3 +121,17 @@ if st.session_state.historia:
     st.markdown(df_hd.to_html(escape=False, index=False), unsafe_allow_html=True)
     st.markdown(f"<div style='margin:10px 0;padding:10px;border:3px solid #0066CC;border-radius:8px;font-weight:bold;'>JUMLA MAUZO: {buluu(df_h['Mauzo'].sum())} | JUMLA FAIDA: {buluu(df_h['Faida'].sum())}</div>", unsafe_allow_html=True)
     st.download_button("📥 Pakua Excel (CSV)", df_h.to_csv(index=False).encode('utf-8'), "daftari.csv", "text/csv", use_container_width=True)
+
+st.divider()
+with st.expander("🧹 Futa Rekodi Zote na Kuanza Upya"):
+    st.warning("⚠️ Hatua hii itafuta kumbukumbu zote za mauzo ya sasa na za siku zilizopita.")
+    thibitisha = st.checkbox("Ndiyo, nina uhakika nataka kufuta rekodi zote.")
+    if st.button("🗑️ Futa Kila Kitu Sasa", use_container_width=True):
+        if thibitisha:
+            st.session_state.sasa = []
+            st.session_state.historia = []
+            if os.path.exists(FILE):
+                os.remove(FILE)
+            st.rerun()
+        else:
+            st.error("Tafadhali weka tiki (✓) kwenye kisanduku cha kuthibitisha hapo juu kwanza.")
