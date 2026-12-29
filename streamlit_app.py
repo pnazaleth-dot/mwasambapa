@@ -214,7 +214,12 @@ if len(st.session_state.kumbukumbu_zilizofungwa) > 0:
         </div>
     """, unsafe_allow_html=True)
     
-    csv = df_hist.to_csv(index=False).encode('utf-8')
+        csv = df_hist.to_csv(index=False).encode('utf-8')
     st.download_button(
         label="📥 Pakua Ripoti Kuu (Excel / CSV)",
         data=csv,
+        file_name=f"daftari_biashara_{datetime.now(EAT).strftime('%Y-%m-%d')}.csv",
+        mime="text/csv",
+        use_container_width=True
+    )
+
