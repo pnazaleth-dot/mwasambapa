@@ -27,7 +27,7 @@ if 'stoo' not in st.session_state:
         "Laptop": {"idadi": 5.0, "kipimo": "pcs"},
         "Simu": {"idadi": 10.0, "kipimo": "pcs"},
         "Radio": {"idadi": 15.0, "kipimo": "pcs"},
-        "Unga": {"idadi": 50.0, "kipimo": "Kg"}
+        "Unga": {"idadi": 20.0, "kipimo": "Kg"}
     }
 if 'sasa' not in st.session_state:
     st.session_state.sasa = []
@@ -66,7 +66,7 @@ if st.session_state.onyesha_sajili:
             if "Kipimo" in aina:
                 c1, c2 = st.columns(2)
                 kipimo = c1.text_input("Andika Kipimo (mfano: Kg, Lita, Mita):", value="Kg").strip()
-                qty = c2.number_input(f"Kiasi Kilichopo ({kipimo}):", min_value=0.1, value=10.0, step=0.5)
+                qty = c2.number_input(f"Idadi ya {kipimo} Zilizopo:", min_value=0.1, value=20.0, step=1.0)
             else:
                 kipimo = "pcs"
                 qty = float(st.number_input("Idadi Iliyopo (pcs):", min_value=1, value=10, step=1))
@@ -99,15 +99,21 @@ with st.container(border=True):
         info = st.session_state.stoo[bidhaa]
         kipimo_sasa = info.get("kipimo", "pcs")
         stoo_baki = float(info.get("idadi", 0))
-        st.caption(f"Stoo iliyopo: **{stoo_baki:g} {kipimo_sasa}**")
         
         c1, c2 = st.columns(2)
         if kipimo_sasa == "pcs":
-            idadi = float(c1.number_input("Idadi (pcs):", min_value=1, value=1, step=1))
+            idadi = float(c1.number_input("Idadi Iliyouzwa (pcs):", min_value=1, value=1, step=1))
         else:
-            idadi = c1.number_input(f"Kiasi ({kipimo_sasa}):", min_value=0.1, value=1.0, step=0.25)
+            idadi = c1.number_input(f"Kiasi Kilichouzwa ({kipimo_sasa}):", min_value=0.1, value=1.0, step=0.25)
             
         bei = c2.number_input(f"Bei ya 1 {kipimo_sasa} (TZS):", min_value=0, value=0, step=500)
+        
+        # Kuonyesha stoo iliyopo na jumla ya thamani ya pesa ya stoo yote iliyopo
+        if bei > 0:
+            thamani_stoo_yote = stoo_baki * bei
+            st.markdown(f"Stoo iliyopo: **{stoo_baki:g} {kipimo_sasa}** &nbsp;|&nbsp; Jumla ya Pesa ya Stoo Yote ({stoo_baki:g} {kipimo_sasa}): {buluu(thamani_stoo_yote)}", unsafe_allow_html=True)
+        else:
+            st.caption(f"Stoo iliyopo: **{stoo_baki:g} {kipimo_sasa}** (Weka bei ya 1 {kipimo_sasa} kuona jumla ya pesa ya stoo yote)")
         
         if st.button("➕ Jumlisha Bidhaa", use_container_width=True, type="primary"):
             if idadi > stoo_baki:
