@@ -8,41 +8,35 @@ EAT = timezone(timedelta(hours=3))
 
 st.markdown("""
 <style>
-/* Maandishi yote yawe rangi ya Zambarau (Purple) */
 html, body, [class*="css"], .stApp, p, label, h1, h2, h3, h4, th, td, span, div {
     color: #6A0DAD !important;
 }
-
-/* Maandishi meupe ndani ya vitufe vya rangi yasipotee */
 button p, button span, button div, .btn-buluu {
     color: white !important;
 }
-
-/* Maandishi mekundu ya bidhaa yabaki mekundu */
 .bidhaa-nyekundu {
     color: #D90429 !important;
     font-weight: bold !important;
 }
-
-/* Kitufe cha Jumlisha Bidhaa kiwe Kijani */
 div.stButton > button[kind="primary"] {
     background-color: #198754 !important;
     border-color: #198754 !important;
     color: white !important;
     font-weight: bold !important;
 }
-
-/* Vitufe vya kawaida (ikiwemo Funga Mahesabu ya Siku) viwe Kahawia (Brown) na maandishi meupe */
 div.stButton > button[kind="secondary"], div.stDownloadButton > button {
     background-color: #7B3F00 !important;
     border-color: #7B3F00 !important;
     color: white !important;
     font-weight: bold !important;
 }
-
-div.stButton > button[kind="secondary"]:hover, div.stDownloadButton > button:hover {
-    background-color: #5C2E00 !important;
-    border-color: #5C2E00 !important;
+[data-testid="stVerticalBlockBorderWrapper"], div[data-testid="stExpander"] {
+    border: 3px solid #0066CC !important;
+    border-radius: 12px !important;
+}
+table, th, td {
+    border: 2px solid #0066CC !important;
+    border-collapse: collapse !important;
 }
 </style>
 """, unsafe_allow_html=True)
@@ -152,7 +146,7 @@ else:
     muhtasari["Faida (TZS)"] = muhtasari["Faida (TZS)"].apply(kitufe_buluu)
     st.markdown(muhtasari.to_html(escape=False, index=False), unsafe_allow_html=True)
 
-    st.markdown(f"<div style='font-size:15px;font-weight:bold;margin:15px 0;padding:12px;background-color:#F4F6F8;border-radius:8px;'>BIDHAA: {jumla_bidhaa} pcs &nbsp;|&nbsp; MAUZO: {kitufe_buluu(jumla_pesa)} &nbsp;|&nbsp; FAIDA: {kitufe_buluu(jumla_faida)}</div>", unsafe_allow_html=True)
+    st.markdown(f"<div style='font-size:15px;font-weight:bold;margin:15px 0;padding:12px;background-color:#F4F6F8;border:3px solid #0066CC;border-radius:8px;'>BIDHAA: {jumla_bidhaa} pcs &nbsp;|&nbsp; MAUZO: {kitufe_buluu(jumla_pesa)} &nbsp;|&nbsp; FAIDA: {kitufe_buluu(jumla_faida)}</div>", unsafe_allow_html=True)
 
     with st.expander("📅 Tazama Orodha ya Miamala na Tarehe Zake"):
         df_display = df.copy()
@@ -193,8 +187,8 @@ if len(st.session_state.kumbukumbu_zilizofungwa) > 0:
     df_hist_display["Jumla ya Mauzo (TZS)"] = df_hist_display["Jumla ya Mauzo (TZS)"].apply(kitufe_buluu)
     df_hist_display["Faida Halisi (TZS)"] = df_hist_display["Faida Halisi (TZS)"].apply(kitufe_buluu)
     st.markdown(df_hist_display.to_html(escape=False, index=False), unsafe_allow_html=True)
-    st.markdown(f"<div style='margin-top:12px;font-weight:bold;'>JUMLA YA MAUZO YOTE: {kitufe_buluu(jumla_kuu_historia)} | JUMLA YA FAIDA YOTE: {kitufe_buluu(jumla_faida_historia)}</div>", unsafe_allow_html=True)
+    st.markdown(f"<div style='margin-top:12px;font-weight:bold;padding:10px;border:3px solid #0066CC;border-radius:8px;'>JUMLA YA MAUZO YOTE: {kitufe_buluu(jumla_kuu_historia)} | JUMLA YA FAIDA YOTE: {kitufe_buluu(jumla_faida_historia)}</div>", unsafe_allow_html=True)
     csv = df_hist.to_csv(index=False).encode('utf-8')
     st.download_button("📥 Pakua Ripoti Kuu (Excel / CSV)", csv, "daftari_biashara.csv", "text/csv", use_container_width=True)
 
-st.write("")
+# --- MWISHO WA KODI ---
