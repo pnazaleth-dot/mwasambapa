@@ -44,7 +44,7 @@ def nyekundu(x):
 
 st.markdown("""
 <div style="text-align: center; margin-bottom: 10px;">
-    <span class="designer-badge" style="background-color: #0066CC; color: white !important; padding: 6px 16px; border-radius: 20px; font-weight: bold; font-size: 14px; letter-spacing: 0.5px;">
+    <span class="designer-badge" style="background-color: #0066CC; color: white !important; padding: 6px 16px; border-radius: 20px; font-weight: bold; font-size: 14px;">
         ✨ Paul MWASAMBAPA designer
     </span>
 </div>
@@ -52,7 +52,6 @@ st.markdown("""
 
 st.title("🧮 Daftari Kamili la Biashara")
 
-# Vitufe viwili vikubwa pembeni kwa pembeni: Sajili Bidhaa & Ondoa Bidhaa
 col_btn1, col_btn2 = st.columns(2)
 with col_btn1:
     if st.button("➕ Sajili Bidhaa", use_container_width=True):
@@ -61,16 +60,14 @@ with col_btn2:
     if st.button("🗑️ Ondoa Bidhaa", use_container_width=True):
         st.session_state.hali_sajili = None if st.session_state.hali_sajili == "ondoa" else "ondoa"
 
-# Fomu ya Sajili Bidhaa
 if st.session_state.hali_sajili == "sajili":
     with st.container(border=True):
         st.subheader("➕ Sajili / Ongeza Bidhaa Stoo")
         jina = st.text_input("Jina la Bidhaa (mfano: Simu, Unga, Sukari):").strip().capitalize()
         aina = st.radio("Aina ya Bidhaa:", ["Bidhaa ya Kawaida (Idadi / pcs)", "Bidhaa ya Kipimo (Kg, Lita, Mita, n.k.)"])
-        
         if "Kipimo" in aina:
             c1, c2 = st.columns(2)
-            kipimo = c1.text_input("Andika Kipimo (mfano: Kg, Lita, Mita):", value="Kg").strip()
+            kipimo = c1.text_input("Andika Kipimo (mfano: Kg, Lita):", value="Kg").strip()
             qty = c2.number_input(f"Idadi ya {kipimo} Zilizopo:", min_value=0.1, value=20.0, step=1.0)
         else:
             kipimo = "pcs"
@@ -88,7 +85,6 @@ if st.session_state.hali_sajili == "sajili":
             else:
                 st.warning("⚠️ Tafadhali jaza jina la bidhaa na kipimo.")
 
-# Fomu ya Ondoa Bidhaa
 elif st.session_state.hali_sajili == "ondoa":
     with st.container(border=True):
         st.subheader("🗑️ Ondoa Bidhaa Kwenye Orodha")
@@ -120,8 +116,7 @@ with st.container(border=True):
         bei = c2.number_input(f"Bei ya 1 {kipimo_sasa} (TZS):", min_value=0, value=0, step=500)
         
         if bei > 0:
-            thamani_stoo_yote = stoo_baki * bei
-            st.markdown(f"Stoo iliyopo: **{stoo_baki:g} {kipimo_sasa}** &nbsp;|&nbsp; Jumla ya Pesa ya Stoo Yote ({stoo_baki:g} {kipimo_sasa}): {buluu(thamani_stoo_yote)}", unsafe_allow_html=True)
+            st.markdown(f"Stoo iliyopo: **{stoo_baki:g} {kipimo_sasa}** &nbsp;|&nbsp; Jumla ya Pesa ya Stoo Yote ({stoo_baki:g} {kipimo_sasa}): {buluu(stoo_baki * bei)}", unsafe_allow_html=True)
         else:
             st.caption(f"Stoo iliyopo: **{stoo_baki:g} {kipimo_sasa}** (Weka bei ya 1 {kipimo_sasa} kuona jumla ya pesa ya stoo yote)")
         
@@ -132,14 +127,7 @@ with st.container(border=True):
                 mauzo = idadi * bei
                 muda = datetime.now(EAT).strftime("%Y-%m-%d %H:%M")
                 st.session_state.stoo[bidhaa]["idadi"] -= idadi
-                st.session_state.sasa.append({
-                    "Muda": muda, 
-                    "Bidhaa": bidhaa, 
-                    "Kiasi": idadi, 
-                    "Kipimo": kipimo_sasa,
-                    "Bei": bei, 
-                    "Mauzo": mauzo
-                })
+                st.session_state.sasa.append({"Muda": muda, "Bidhaa": bidhaa, "Kiasi": idadi, "Kipimo": kipimo_sasa, "Bei": bei, "Mauzo": mauzo})
                 st.markdown(f"✅ {nyekundu(bidhaa)} ({idadi:g} {kipimo_sasa}) — {buluu(mauzo)}", unsafe_allow_html=True)
             else:
                 st.warning("⚠️ Tafadhali weka bei ya kuuzia.")
@@ -155,7 +143,6 @@ else:
     muht_disp["Bidhaa"] = muht_disp["Bidhaa"].apply(nyekundu)
     muht_disp["Mauzo"] = muht_disp["Mauzo"].apply(buluu)
     st.markdown(muht_disp.to_html(escape=False, index=False), unsafe_allow_html=True)
-    
     st.markdown(f"<div style='margin:10px 0;padding:10px;border:3px solid #0066CC;border-radius:8px;font-weight:bold;'>JUMLA KUU YA MAUZO: {buluu(df['Mauzo'].sum())}</div>", unsafe_allow_html=True)
     
     if st.button("🔒 Funga Mahesabu ya Siku", use_container_width=True):
@@ -168,10 +155,7 @@ else:
 
 with st.expander("🏪 Stoo Iliyobaki Dukani"):
     if st.session_state.stoo:
-        stoo_df = pd.DataFrame([
-            {"Bidhaa": nyekundu(k), "Stoo Iliyobaki": f"{v.get('idadi', 0):g} {v.get('kipimo', 'pcs')}"} 
-            for k, v in st.session_state.stoo.items()
-        ])
+        stoo_df = pd.DataFrame([{"Bidhaa": nyekundu(k), "Stoo Iliyobaki": f"{v.get('idadi', 0):g} {v.get('kipimo', 'pcs')}"} for k, v in st.session_state.stoo.items()])
         st.markdown(stoo_df.to_html(escape=False, index=False), unsafe_allow_html=True)
 
 if st.session_state.historia:
@@ -185,10 +169,14 @@ if st.session_state.historia:
 
 st.divider()
 with st.expander("🧹 Futa Rekodi Zote na Kuanza Upya"):
-    st.warning("⚠️ Hatua hii itafuta kumbukumbu zote za mauzo ya sasa na za siku zilizopita.")
     thibitisha = st.checkbox("Ndiyo, nina uhakika nataka kufuta rekodi zote.")
     if st.button("🗑️ Futa Kila Kitu Sasa", use_container_width=True):
         if thibitisha:
             st.session_state.sasa = []
             st.session_state.historia = []
             if os.path.exists(FILE):
+                os.remove(FILE)
+            st.rerun()
+        else:
+            st.error("Weka tiki (✓) kuthibitisha kwanza.")
+# MWISHO
