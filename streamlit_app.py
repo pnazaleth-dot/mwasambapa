@@ -32,6 +32,8 @@ if 'sasa' not in st.session_state:
     st.session_state.sasa = []
 if 'historia' not in st.session_state:
     st.session_state.historia = pd.read_csv(FILE).to_dict('records') if os.path.exists(FILE) else []
+if 'onyesha_sajili' not in st.session_state:
+    st.session_state.onyesha_sajili = False
 
 def buluu(x):
     return f'<span class="btn-buluu" style="background:#0066CC;color:white !important;padding:3px 8px;border-radius:6px;font-weight:bold;">TZS {x:,.0f}</span>'
@@ -41,28 +43,35 @@ def nyekundu(x):
 
 st.title("🧮 Daftari Kamili la Biashara")
 
-with st.expander("📦 Sajili / Ongeza au Ondoa Bidhaa"):
-    t1, t2 = st.tabs(["➕ Ongeza", "🗑️ Ondoa"])
-    with t1:
-        c1, c2 = st.columns(2)
-        jina = c1.text_input("Jina la Bidhaa:").strip().capitalize()
-        qty = c1.number_input("Idadi Stoo:", min_value=1, value=10)
-        b_nunua = c2.number_input("Bei Kununua:", min_value=0, step=500)
-        b_uuza = c2.number_input("Bei Kuuzia:", min_value=0, step=500)
-        if st.button("💾 Hifadhi Stoo", use_container_width=True):
-            if jina and b_uuza > 0:
-                if jina in st.session_state.stoo:
-                    st.session_state.stoo[jina]["idadi"] += qty
-                    st.session_state.stoo[jina].update({"nunua": b_nunua, "uuza": b_uuza})
-                else:
-                    st.session_state.stoo[jina] = {"idadi": qty, "nunua": b_nunua, "uuza": b_uuza}
-                st.rerun()
-    with t2:
-        if st.session_state.stoo:
-            futa_b = st.selectbox("Chagua Bidhaa ya Kuondoa:", list(st.session_state.stoo.keys()))
-            if st.button("🗑️ Ondoa Bidhaa Kabisa", use_container_width=True):
-                del st.session_state.stoo[futa_b]
-                st.rerun()
+# Kitufe cha kufungua/kufunga sehemu ya Sajili Bidhaa
+if st.button("📦 Sajili Bidhaa / Ongeza au Ondoa Stoo", use_container_width=True):
+    st.session_state.onyesha_sajili = not st.session_state.onyesha_sajili
+
+if st.session_state.onyesha_sajili:
+    with st.container(border=True):
+        t1, t2 = st.tabs(["➕ Ongeza Bidhaa", "🗑️ Ondoa Bidhaa"])
+        with t1:
+            c1, c2 = st.columns(2)
+            jina = c1.text_input("Jina la Bidhaa:").strip().capitalize()
+            qty = c1.number_input("Idadi Stoo:", min_value=1, value=10)
+            b_nunua = c2.number_input("Bei Kununua:", min_value=0, step=500)
+            b_uuza = c2.number_input("Bei Kuuzia:", min_value=0, step=500)
+            if st.button("💾 Hifadhi Stoo", use_container_width=True):
+                if jina and b_uuza > 0:
+                    if jina in st.session_state.stoo:
+                        st.session_state.stoo[jina]["idadi"] += qty
+                        st.session_state.stoo[jina].update({"nunua": b_nunua, "uuza": b_uuza})
+                    else:
+                        st.session_state.stoo[jina] = {"idadi": qty, "nunua": b_nunua, "uuza": b_uuza}
+                    st.session_state.onyesha_sajili = False
+                    st.rerun()
+        with t2:
+            if st.session_state.stoo:
+                futa_b = st.selectbox("Chagua Bidhaa ya Kuondoa:", list(st.session_state.stoo.keys()))
+                if st.button("🗑️ Ondoa Bidhaa Kabisa", use_container_width=True):
+                    del st.session_state.stoo[futa_b]
+                    st.session_state.onyesha_sajili = False
+                    st.rerun()
 
 with st.container(border=True):
     st.subheader("📝 Rekodi Mauzo")
@@ -135,3 +144,5 @@ with st.expander("🧹 Futa Rekodi Zote na Kuanza Upya"):
             st.rerun()
         else:
             st.error("Tafadhali weka tiki (✓) kwenye kisanduku cha kuthibitisha hapo juu kwanza.")
+
+# --- MWISHO WA KODI ---
