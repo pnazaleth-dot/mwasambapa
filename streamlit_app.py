@@ -8,6 +8,23 @@ EAT = timezone(timedelta(hours=3))
 
 st.markdown("""
 <style>
+/* Maandishi yote yawe rangi ya Zambarau (Purple) */
+html, body, [class*="css"], .stApp, p, label, h1, h2, h3, h4, th, td, span, div {
+    color: #6A0DAD !important;
+}
+
+/* Maandishi meupe ndani ya vitufe vya rangi yasipotee */
+button p, button span, button div, .btn-buluu {
+    color: white !important;
+}
+
+/* Maandishi mekundu ya bidhaa yabaki mekundu */
+.bidhaa-nyekundu {
+    color: #D90429 !important;
+    font-weight: bold !important;
+}
+
+/* Kitufe cha Jumlisha Bidhaa kiwe Kijani */
 div.stButton > button[kind="primary"] {
     background-color: #198754 !important;
     border-color: #198754 !important;
@@ -37,10 +54,10 @@ if 'kumbukumbu_zilizofungwa' not in st.session_state:
         st.session_state.kumbukumbu_zilizofungwa = []
 
 def kitufe_buluu(kiasi):
-    return f'<span style="background-color: #0066CC; color: white; padding: 4px 10px; border-radius: 6px; font-weight: bold; display: inline-block;">TZS {kiasi:,.0f}</span>'
+    return f'<span class="btn-buluu" style="background-color: #0066CC; color: white !important; padding: 4px 10px; border-radius: 6px; font-weight: bold; display: inline-block;">TZS {kiasi:,.0f}</span>'
 
 def maandishi_mekundu(jina_bidhaa):
-    return f'<span style="color: #D90429; font-weight: bold;">{jina_bidhaa}</span>'
+    return f'<span class="bidhaa-nyekundu" style="color: #D90429 !important; font-weight: bold;">{jina_bidhaa}</span>'
 
 st.title("🧮 Daftari Kamili la Biashara")
 st.caption("Simamia stoo, andika bidhaa zako, kokotoa faida, na funga hesabu za siku.")
