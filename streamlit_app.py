@@ -8,32 +8,53 @@ EAT = timezone(timedelta(hours=3))
 
 st.markdown("""
 <style>
+/* Fremu nene ya buluu kwenye ukurasa mzima wa kati */
+.block-container {
+    border: 4px solid #0066CC !important;
+    border-radius: 16px !important;
+    padding: 25px 20px !important;
+    margin-top: 20px !important;
+    margin-bottom: 20px !important;
+}
+
+/* Maandishi yote yawe rangi ya Zambarau (Purple) */
 html, body, [class*="css"], .stApp, p, label, h1, h2, h3, h4, th, td, span, div {
     color: #6A0DAD !important;
 }
+
+/* Maandishi meupe ndani ya vitufe vya rangi yasipotee */
 button p, button span, button div, .btn-buluu {
     color: white !important;
 }
+
+/* Maandishi mekundu ya bidhaa yabaki mekundu */
 .bidhaa-nyekundu {
     color: #D90429 !important;
     font-weight: bold !important;
 }
+
+/* Kitufe cha Jumlisha Bidhaa kiwe Kijani */
 div.stButton > button[kind="primary"] {
     background-color: #198754 !important;
     border-color: #198754 !important;
     color: white !important;
     font-weight: bold !important;
 }
+
+/* Vitufe vya kawaida (ikiwemo Funga Mahesabu ya Siku) viwe Kahawia na maandishi meupe */
 div.stButton > button[kind="secondary"], div.stDownloadButton > button {
     background-color: #7B3F00 !important;
     border-color: #7B3F00 !important;
     color: white !important;
     font-weight: bold !important;
 }
+
+/* Fremu nene ya rangi ya Buluu kwenye maboksi ya ndani na jedwali */
 [data-testid="stVerticalBlockBorderWrapper"], div[data-testid="stExpander"] {
     border: 3px solid #0066CC !important;
     border-radius: 12px !important;
 }
+
 table, th, td {
     border: 2px solid #0066CC !important;
     border-collapse: collapse !important;
@@ -188,7 +209,3 @@ if len(st.session_state.kumbukumbu_zilizofungwa) > 0:
     df_hist_display["Faida Halisi (TZS)"] = df_hist_display["Faida Halisi (TZS)"].apply(kitufe_buluu)
     st.markdown(df_hist_display.to_html(escape=False, index=False), unsafe_allow_html=True)
     st.markdown(f"<div style='margin-top:12px;font-weight:bold;padding:10px;border:3px solid #0066CC;border-radius:8px;'>JUMLA YA MAUZO YOTE: {kitufe_buluu(jumla_kuu_historia)} | JUMLA YA FAIDA YOTE: {kitufe_buluu(jumla_faida_historia)}</div>", unsafe_allow_html=True)
-    csv = df_hist.to_csv(index=False).encode('utf-8')
-    st.download_button("📥 Pakua Ripoti Kuu (Excel / CSV)", csv, "daftari_biashara.csv", "text/csv", use_container_width=True)
-
-# --- MWISHO WA KODI ---
