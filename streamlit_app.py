@@ -31,6 +31,19 @@ div.stButton > button[kind="primary"] {
     color: white !important;
     font-weight: bold !important;
 }
+
+/* Vitufe vya kawaida (ikiwemo Funga Mahesabu ya Siku) viwe Kahawia (Brown) na maandishi meupe */
+div.stButton > button[kind="secondary"], div.stDownloadButton > button {
+    background-color: #7B3F00 !important;
+    border-color: #7B3F00 !important;
+    color: white !important;
+    font-weight: bold !important;
+}
+
+div.stButton > button[kind="secondary"]:hover, div.stDownloadButton > button:hover {
+    background-color: #5C2E00 !important;
+    border-color: #5C2E00 !important;
+}
 </style>
 """, unsafe_allow_html=True)
 
