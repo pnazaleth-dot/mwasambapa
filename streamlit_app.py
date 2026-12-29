@@ -90,7 +90,6 @@ with st.container(border=True):
     orodha_bidhaa = list(st.session_state.stoo.keys())
     bidhaa = st.selectbox("Chagua Bidhaa:", orodha_bidhaa)
     
-    # Taarifa za bidhaa iliyochaguliwa kutoka stoo
     info_bidhaa = st.session_state.stoo[bidhaa]
     stoo_iliyobaki = info_bidhaa["idadi"]
     
@@ -115,7 +114,6 @@ with st.container(border=True):
             faida = jumla_mauzo - jumla_mtaji
             tarehe_sasa = datetime.now(EAT).strftime("%Y-%m-%d %H:%M")
             
-            # Punguza stoo
             st.session_state.stoo[bidhaa]["idadi"] -= idadi
             
             st.session_state.miamala_sasa.append({
@@ -143,7 +141,6 @@ else:
     jumla_pesa = df['Jumla Mauzo (TZS)'].sum()
     jumla_faida = df['Faida (TZS)'].sum()
 
-    # Muhtasari kwa kila bidhaa
     st.write("**📊 Muhtasari kwa Kila Bidhaa:**")
     muhtasari = df.groupby("Bidhaa")[["Idadi", "Jumla Mauzo (TZS)", "Faida (TZS)"]].sum().reset_index()
     muhtasari["Bidhaa"] = muhtasari["Bidhaa"].apply(maandishi_mekundu)
@@ -151,11 +148,10 @@ else:
     muhtasari["Faida (TZS)"] = muhtasari["Faida (TZS)"].apply(kitufe_buluu)
     st.markdown(muhtasari.to_html(escape=False, index=False), unsafe_allow_html=True)
 
-    # Jumla Kuu na Faida ya Sasa
     st.markdown(f"""
         <div style="font-size: 15px; font-weight: bold; margin: 15px 0; padding: 12px; background-color: #F4F6F8; border-radius: 8px;">
             BIDHAA: {jumla_bidhaa} pcs &nbsp;|&nbsp; 
-            MAUZO: {kitufe_buluu(jumla_pesa)} &nbsp;|&nbsp;
+            MAUZO: {kitufe_buluu(jumla_pesa)} &nbsp;|&nbsp; 
             FAIDA: {kitufe_buluu(jumla_faida)}
         </div>
     """, unsafe_allow_html=True)
@@ -170,8 +166,6 @@ else:
 
     if st.button("🔒 Funga Mahesabu ya Siku", use_container_width=True):
         muda_wa_kufunga = datetime.now(EAT).strftime("%Y-%m-%d %H:%M")
-        
-        # Kufupisha idadi ya bidhaa zilizouzwa siku hiyo
         maelezo_bidhaa = ", ".join([f"{row['Bidhaa']} ({row['Idadi']})" for _, row in df.groupby("Bidhaa")["Idadi"].sum().reset_index().iterrows()])
         
         st.session_state.kumbukumbu_zilizofungwa.append({
@@ -182,9 +176,7 @@ else:
             "Faida Halisi (TZS)": jumla_faida
         })
         
-        # Hifadhi kwenye faili la CSV la kudumu
         pd.DataFrame(st.session_state.kumbukumbu_zilizofungwa).to_csv(FAILI_KUMBUKUMBU, index=False)
-        
         st.session_state.miamala_sasa = []
         st.rerun()
 
@@ -218,3 +210,11 @@ if len(st.session_state.kumbukumbu_zilizofungwa) > 0:
     st.markdown(f"""
         <div style="margin-top: 12px; font-weight: bold;">
             JUMLA YA MAUZO YOTE: {kitufe_buluu(jumla_kuu_historia)} &nbsp;|&nbsp; 
+            JUMLA YA FAIDA YOTE: {kitufe_buluu(jumla_faida_historia)}
+        </div>
+    """, unsafe_allow_html=True)
+    
+    csv = df_hist.to_csv(index=False).encode('utf-8')
+    st.download_button(
+        label="📥 Pakua Ripoti Kuu (Excel / CSV)",
+        data=csv,
