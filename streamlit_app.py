@@ -71,16 +71,18 @@ with st.container(border=True):
     else:
         bidhaa = st.selectbox("Chagua Bidhaa:", list(st.session_state.stoo.keys()))
         info = st.session_state.stoo[bidhaa]
-        st.caption(f"Stoo iliyopo: **{info['idadi']} pcs** | Mtaji: TZS {info['nunua']:,.0f}")
+        mtaji = info.get('nunua', info.get('bei_kununua', 0))
+        bei_elekezi = info.get('uuza', info.get('bei_kuuza', 0))
+        st.caption(f"Stoo iliyopo: **{info.get('idadi', 0)} pcs** | Mtaji: TZS {mtaji:,.0f}")
         c1, c2 = st.columns(2)
         idadi = c1.number_input("Idadi:", min_value=1, value=1)
-        bei = c2.number_input("Bei Kuuzia:", min_value=0, value=int(info["uuza"]), step=500)
+        bei = c2.number_input("Bei Kuuzia:", min_value=0, value=int(bei_elekezi), step=500)
         if st.button("➕ Jumlisha Bidhaa", use_container_width=True, type="primary"):
-            if idadi > info["idadi"]:
-                st.error(f"Stoo haitoshi! Zimebaki {info['idadi']} tu.")
+            if idadi > info.get("idadi", 0):
+                st.error(f"Stoo haitoshi! Zimebaki {info.get('idadi', 0)} tu.")
             elif bei > 0:
                 mauzo = idadi * bei
-                faida = mauzo - (idadi * info["nunua"])
+                faida = mauzo - (idadi * mtaji)
                 muda = datetime.now(EAT).strftime("%Y-%m-%d %H:%M")
                 st.session_state.stoo[bidhaa]["idadi"] -= idadi
                 st.session_state.sasa.append({"Muda": muda, "Bidhaa": bidhaa, "Idadi": idadi, "Bei": bei, "Mauzo": mauzo, "Faida": faida})
@@ -107,7 +109,7 @@ else:
 
 with st.expander("🏪 Stoo Iliyobaki Dukani"):
     if st.session_state.stoo:
-        stoo_df = pd.DataFrame([{"Bidhaa": nyekundu(k), "Stoo": v["idadi"], "Nunua": buluu(v["nunua"]), "Uza": buluu(v["uuza"])} for k, v in st.session_state.stoo.items()])
+        stoo_df = pd.DataFrame([{"Bidhaa": nyekundu(k), "Stoo": v.get("idadi", 0), "Nunua": buluu(v.get("nunua", v.get("bei_kununua", 0))), "Uza": buluu(v.get("uuza", v.get("bei_kuuza", 0)))} for k, v in st.session_state.stoo.items()])
         st.markdown(stoo_df.to_html(escape=False, index=False), unsafe_allow_html=True)
 
 if st.session_state.historia:
