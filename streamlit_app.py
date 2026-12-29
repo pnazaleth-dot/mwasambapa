@@ -11,7 +11,7 @@ st.markdown("""
 header[data-testid="stHeader"] {display: none !important;}
 .block-container {border: 4px solid #0066CC !important; border-radius: 16px !important; padding: 20px !important; margin-top: 15px !important;}
 html, body, [class*="css"], .stApp, p, label, h1, h2, h3, h4, th, td, span, div {color: #6A0DAD !important;}
-button p, button span, button div, .btn-buluu {color: white !important;}
+button p, button span, button div, .btn-buluu, .designer-badge {color: white !important;}
 .bidhaa-nyekundu {color: #D90429 !important; font-weight: bold !important;}
 div.stButton > button[kind="primary"] {background-color: #198754 !important; border-color: #198754 !important; font-weight: bold !important;}
 div.stButton > button[kind="secondary"], div.stDownloadButton > button {background-color: #7B3F00 !important; border-color: #7B3F00 !important; font-weight: bold !important;}
@@ -40,6 +40,15 @@ def buluu(x):
 
 def nyekundu(x):
     return f'<span class="bidhaa-nyekundu" style="color:#D90429 !important;font-weight:bold;">{x}</span>'
+
+# Nembo ya Mtengenezaji Juu Kabisa
+st.markdown("""
+<div style="text-align: center; margin-bottom: 10px;">
+    <span class="designer-badge" style="background-color: #0066CC; color: white !important; padding: 6px 16px; border-radius: 20px; font-weight: bold; font-size: 14px; letter-spacing: 0.5px;">
+        ✨ Paul MWASAMBAPA designer
+    </span>
+</div>
+""", unsafe_allow_html=True)
 
 st.title("🧮 Daftari Kamili la Biashara")
 
