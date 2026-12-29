@@ -1,8 +1,7 @@
 import streamlit as st
 import pandas as pd
 from datetime import datetime, timezone, timedelta
-import os
-import json
+import os, json
 
 st.set_page_config(page_title="Daftari la Biashara", page_icon="🧮", layout="centered")
 EAT = timezone(timedelta(hours=3))
@@ -10,9 +9,9 @@ EAT = timezone(timedelta(hours=3))
 # ==========================================
 # MIPANGILIO YAKO YA ADMIN (BADILISHA HAPA)
 # ==========================================
-NYWILA_ADMIN = "Mwasambapa2026"  # Badilisha iwe password yako ya siri
-NAMBA_YA_MALIPO = "07XX XXX XXX (Paul Mwasambapa)"  # Weka namba yako ya simu/WhatsApp
-GHARAMA_LESENI = "TZS 10,000"  # Weka bei unayotaka kuwatoza
+NYWILA_ADMIN = "Mwasambapa2026"
+NAMBA_YA_MALIPO = "07XX XXX XXX (Paul Mwasambapa)"
+GHARAMA_LESENI = "TZS 10,000"
 # ==========================================
 
 st.markdown("""
@@ -29,186 +28,166 @@ table, th, td {border: 2px solid #0066CC !important; border-collapse: collapse !
 </style>
 """, unsafe_allow_html=True)
 
-FILE_WATUMIAJI = "watumiaji_db.json"
+DB_USERS = "watumiaji_db.json"
+def load_u():
+    return json.load(open(DB_USERS)) if os.path.exists(DB_USERS) else {}
+def save_u(d):
+    json.dump(d, open(DB_USERS, "w"))
 
-def pakia_watumiaji():
-    if os.path.exists(FILE_WATUMIAJI):
-        with open(FILE_WATUMIAJI, "r") as f:
-            return json.load(f)
-    return {}
+if 'users' not in st.session_state: st.session_state.users = load_u()
+if 'uid' not in st.session_state: st.session_state.uid = None
+if 'adm' not in st.session_state: st.session_state.adm = False
 
-def hifadhi_watumiaji(data):
-    with open(FILE_WATUMIAJI, "w") as f:
-        json.dump(data, f)
+def buluu(x): return f'<span class="btn-buluu" style="background:#0066CC;color:white !important;padding:3px 8px;border-radius:6px;font-weight:bold;">TZS {x:,.0f}</span>'
+def nyekundu(x): return f'<span class="bidhaa-nyekundu" style="color:#D90429 !important;font-weight:bold;">{x}</span>'
 
-if 'watumiaji' not in st.session_state:
-    st.session_state.watumiaji = pakia_watumiaji()
-if 'mtumiaji_sasa' not in st.session_state:
-    st.session_state.mtumiaji_sasa = None
-if 'admin_mode' not in st.session_state:
-    st.session_state.admin_mode = False
-
-def buluu(x):
-    return f'<span class="btn-buluu" style="background:#0066CC;color:white !important;padding:3px 8px;border-radius:6px;font-weight:bold;">TZS {x:,.0f}</span>'
-
-def nyekundu(x):
-    return f'<span class="bidhaa-nyekundu" style="color:#D90429 !important;font-weight:bold;">{x}</span>'
-
-st.markdown("""
-<div style="text-align: center; margin-bottom: 10px;">
-    <span class="designer-badge" style="background-color: #0066CC; color: white !important; padding: 6px 16px; border-radius: 20px; font-weight: bold; font-size: 14px;">
-        ✨ Paul MWASAMBAPA designer
-    </span>
-</div>
-""", unsafe_allow_html=True)
-
+st.markdown('<div style="text-align:center;margin-bottom:10px;"><span class="designer-badge" style="background:#0066CC;color:white !important;padding:6px 16px;border-radius:20px;font-weight:bold;font-size:14px;">✨ Paul MWASAMBAPA designer</span></div>', unsafe_allow_html=True)
 st.title("🧮 Daftari Kamili la Biashara")
 
-# ------------------------------------------
-# SEHEMU YA 1: KUINGIA (LOGIN) KWA NAMBA YA SIMU
-# ------------------------------------------
-if st.session_state.mtumiaji_sasa is None and not st.session_state.admin_mode:
+# 1. LOGIN AU ADMIN
+if st.session_state.uid is None and not st.session_state.adm:
     with st.container(border=True):
         st.subheader("🔐 Ingia Kwenye Daftari Lako")
-        st.write("Weka namba yako ya simu kuanza (Unapata **majaribio 3 ya bure**).")
+        st.write("Weka namba yako ya simu (Unapata **majaribio 3 ya bure**).")
         namba = st.text_input("Namba ya Simu (mfano: 0712345678):").strip()
         if st.button("🚀 Ingia Kwenye Mfumo", use_container_width=True, type="primary"):
             if len(namba) >= 9 and namba.isdigit():
-                if namba not in st.session_state.watumiaji:
-                    st.session_state.watumiaji[namba] = {"majaribio": 0, "hali": "Bure", "tarehe": datetime.now(EAT).strftime("%Y-%m-%d")}
-                    hifadhi_watumiaji(st.session_state.watumiaji)
-                st.session_state.mtumiaji_sasa = namba
+                if namba not in st.session_state.users:
+                    st.session_state.users[namba] = {"majaribio": 0, "hali": "Bure", "tarehe": datetime.now(EAT).strftime("%Y-%m-%d")}
+                    save_u(st.session_state.users)
+                st.session_state.uid = namba
                 st.rerun()
             else:
-                st.error("⚠️ Tafadhali weka namba sahihi ya simu (tarakimu 10).")
-
-    with st.expander("👑 Sehemu ya Admin (Paul Mwasambapa Pekee)"):
-        pass_ingiza = st.text_input("Weka Nywila ya Admin:", type="password")
-        if st.button("🔓 Fungua Jopo la Admin", use_container_width=True):
-            if pass_ingiza == NYWILA_ADMIN:
-                st.session_state.admin_mode = True
+                st.error("⚠️ Weka namba sahihi ya simu.")
+    with st.expander("👑 Sehemu ya Admin (Paul Mwasambapa)"):
+        pw = st.text_input("Nywila ya Admin:", type="password")
+        if st.button("🔓 Fungua Admin", use_container_width=True):
+            if pw == NYWILA_ADMIN:
+                st.session_state.adm = True
                 st.rerun()
             else:
                 st.error("❌ Nywila si sahihi!")
     st.stop()
 
-# ------------------------------------------
-# SEHEMU YA 2: JOPO LA ADMIN (KUDHIBITI WATUMIAJI)
-# ------------------------------------------
-if st.session_state.admin_mode:
-    st.subheader("👑 JOPO LA ADMIN (USIMAMIZI WA WATUMIAJI)")
-    if st.button("🚪 Toka Kwenye Admin", use_container_width=True):
-        st.session_state.admin_mode = False
+# 2. JOPO LA ADMIN
+if st.session_state.adm:
+    st.subheader("👑 JOPO LA ADMIN")
+    if st.button("🚪 Toka Admin", use_container_width=True):
+        st.session_state.adm = False
         st.rerun()
-
-    st.divider()
     with st.container(border=True):
-        st.write("### ✅ Muunge Mteja Aliyelipia (VIP)")
-        namba_mteja = st.text_input("Weka Namba ya Simu ya Mteja:").strip()
-        col_a1, col_a2 = st.columns(2)
-        with col_a1:
-            if st.button("🌟 Ruhusu Mteja (Unlimited)", use_container_width=True, type="primary"):
-                if namba_mteja:
-                    st.session_state.watumiaji[namba_mteja] = {"majaribio": 0, "hali": "VIP (Amelipia)", "tarehe": datetime.now(EAT).strftime("%Y-%m-%d")}
-                    hifadhi_watumiaji(st.session_state.watumiaji)
-                    st.success(f"✅ Namba {namba_mteja} imeunganishwa kikamilifu!")
-        with col_a2:
-            if st.button("🚫 Funga / Ondoa Mteja", use_container_width=True):
-                if namba_mteja in st.session_state.watumiaji:
-                    del st.session_state.watumiaji[namba_mteja]
-                    hifadhi_watumiaji(st.session_state.watumiaji)
-                    st.warning(f"🗑️ Namba {namba_mteja} imeondolewa kwenye mfumo!")
-                else:
-                    st.error("Namba hiyo haipo kwenye orodha.")
-
-    st.write("### 📋 Orodha ya Watumiaji Wote")
-    if st.session_state.watumiaji:
-        df_users = pd.DataFrame([
-            {"Namba ya Simu": k, "Hali ya Akaunti": v["hali"], "Majaribio Aliyotumia": f"{v['majaribio']}/3", "Tarehe": v.get("tarehe", "-")}
-            for k, v in st.session_state.watumiaji.items()
-        ])
-        st.markdown(df_users.to_html(escape=False, index=False), unsafe_allow_html=True)
-    else:
-        st.info("Bado hakuna mtumiaji aliyejisajili.")
+        mteja = st.text_input("Namba ya Simu ya Mteja:").strip()
+        c1, c2 = st.columns(2)
+        if c1.button("🌟 Ruhusu Mteja (VIP)", use_container_width=True, type="primary") and mteja:
+            st.session_state.users[mteja] = {"majaribio": 0, "hali": "VIP", "tarehe": datetime.now(EAT).strftime("%Y-%m-%d")}
+            save_u(st.session_state.users)
+            st.success(f"✅ {mteja} ameruhusiwa!")
+        if c2.button("🚫 Ondoa Mteja", use_container_width=True) and mteja in st.session_state.users:
+            del st.session_state.users[mteja]
+            save_u(st.session_state.users)
+            st.warning(f"🗑️ {mteja} ameondolewa!")
+    if st.session_state.users:
+        df_u = pd.DataFrame([{"Simu": k, "Hali": v["hali"], "Majaribio": f"{v['majaribio']}/3", "Tarehe": v.get("tarehe", "-")} for k, v in st.session_state.users.items()])
+        st.markdown(df_u.to_html(escape=False, index=False), unsafe_allow_html=True)
     st.stop()
 
-# ------------------------------------------
-# SEHEMU YA 3: UKAGUZI WA LESENI YA MTUMIAJI
-# ------------------------------------------
-user_id = st.session_state.mtumiaji_sasa
-st.session_state.watumiaji = pakia_watumiaji()
-
-if user_id not in st.session_state.watumiaji:
-    st.error("🚫 Akaunti yako imeondolewa na Admin. Tafadhali wasiliana na Paul Mwasambapa.")
+# 3. UKAGUZI WA LESENI
+uid = st.session_state.uid
+st.session_state.users = load_u()
+if uid not in st.session_state.users:
+    st.error("🚫 Akaunti yako imeondolewa na Admin.")
     if st.button("Rudi Mwanzo"):
-        st.session_state.mtumiaji_sasa = None
+        st.session_state.uid = None
         st.rerun()
     st.stop()
 
-user_info = st.session_state.watumiaji[user_id]
-hali_user = user_info["hali"]
-majaribio_yake = user_info["majaribio"]
+u_info = st.session_state.users[uid]
+c_t1, c_t2 = st.columns([3, 1])
+if u_info["hali"] == "VIP":
+    c_t1.success(f"🌟 **{uid}** | **VIP (Leseni Kamili)**")
+else:
+    c_t1.warning(f"⏳ **{uid}** | Majaribio yaliyobaki: **{max(0, 3 - u_info['majaribio'])}/3**")
+if c_t2.button("🚪 Toka", use_container_width=True):
+    st.session_state.uid = None
+    st.rerun()
 
-# Upau wa juu wa taarifa za mtumiaji
-c_top1, c_top2 = st.columns([3, 1])
-with c_top1:
-    if "VIP" in hali_user:
-        st.success(f"🌟 Akaunti: **{user_id}** | Hali: **VIP (Leseni Kamili)**")
-    else:
-        baki = max(0, 3 - majaribio_yake)
-        st.warning(f"⏳ Akaunti: **{user_id}** | Majaribio yaliyobaki: **{baki} kati ya 3**")
-with c_top2:
-    if st.button("🚪 Toka", use_container_width=True):
-        st.session_state.mtumiaji_sasa = None
-        st.rerun()
-
-# KAMA AMEMALIZA MAJARIBIO 3 NA HAJALIPIA -> FUNGA MFUMO!
-if "VIP" not in hali_user and majaribio_yake >= 3:
+if u_info["hali"] != "VIP" and u_info["majaribio"] >= 3:
     with st.container(border=True):
-        st.error("🔒 MUDA WAKO WA MAJARIBIO YA BURE (MARA 3) UMEKWISHA!")
-        st.markdown(f"""
-        Ili kuendelea kutumia **Daftari Kamili la Biashara** bila kikomo:
-        1. Lipia ada ya leseni ya **{GHARAMA_LESENI}** kwenda namba: **{NAMBA_YA_MALIPO}**
-        2. Tuma namba yako ya simu (**{user_id}**) WhatsApp kwenda namba hiyo ili uunganishwe papo hapo.
-        """)
+        st.error("🔒 MAJARIBIO 3 YA BURE YAMEKWISHA!")
+        st.markdown(f"Lipia **{GHARAMA_LESENI}** kwenda **{NAMBA_YA_MALIPO}** kisha tuma namba yako (**{uid}**) WhatsApp uunganishwe.")
         if st.button("🔄 Nimeshalipia — Angalia Tena", use_container_width=True, type="primary"):
             st.rerun()
     st.stop()
 
-# ------------------------------------------
-# SEHEMU YA 4: DAFTARI KUU LA BIASHARA
-# ------------------------------------------
-FILE = f"hifadhi_{user_id}.csv"
+# 4. DAFTARI LA BIASHARA
+FILE = f"hifadhi_{uid}.csv"
 if 'stoo' not in st.session_state:
-    st.session_state.stoo = {
-        "Sufuria": {"idadi": 20.0, "kipimo": "pcs"},
-        "Laptop": {"idadi": 5.0, "kipimo": "pcs"},
-        "Simu": {"idadi": 10.0, "kipimo": "pcs"},
-        "Radio": {"idadi": 15.0, "kipimo": "pcs"},
-        "Unga": {"idadi": 20.0, "kipimo": "Kg"}
-    }
-if 'sasa' not in st.session_state:
-    st.session_state.sasa = []
-if 'historia' not in st.session_state:
-    st.session_state.historia = pd.read_csv(FILE).to_dict('records') if os.path.exists(FILE) else []
-if 'hali_sajili' not in st.session_state:
-    st.session_state.hali_sajili = None
+    st.session_state.stoo = {"Sufuria": {"idadi": 20.0, "kipimo": "pcs"}, "Laptop": {"idadi": 5.0, "kipimo": "pcs"}, "Simu": {"idadi": 10.0, "kipimo": "pcs"}, "Unga": {"idadi": 20.0, "kipimo": "Kg"}}
+if 'sasa' not in st.session_state: st.session_state.sasa = []
+if 'historia' not in st.session_state: st.session_state.historia = pd.read_csv(FILE).to_dict('records') if os.path.exists(FILE) else []
+if 'hali_s' not in st.session_state: st.session_state.hali_s = None
 
-col_btn1, col_btn2 = st.columns(2)
-with col_btn1:
-    if st.button("➕ Sajili Bidhaa", use_container_width=True):
-        st.session_state.hali_sajili = None if st.session_state.hali_sajili == "sajili" else "sajili"
-with col_btn2:
-    if st.button("🗑️ Ondoa Bidhaa", use_container_width=True):
-        st.session_state.hali_sajili = None if st.session_state.hali_sajili == "ondoa" else "ondoa"
+cb1, cb2 = st.columns(2)
+if cb1.button("➕ Sajili Bidhaa", use_container_width=True):
+    st.session_state.hali_s = None if st.session_state.hali_s == "sajili" else "sajili"
+if cb2.button("🗑️ Ondoa Bidhaa", use_container_width=True):
+    st.session_state.hali_s = None if st.session_state.hali_s == "ondoa" else "ondoa"
 
-if st.session_state.hali_sajili == "sajili":
+if st.session_state.hali_s == "sajili":
     with st.container(border=True):
-        st.subheader("➕ Sajili / Ongeza Bidhaa Stoo")
-        jina = st.text_input("Jina la Bidhaa (mfano: Simu, Unga, Sukari):").strip().capitalize()
-        aina = st.radio("Aina ya Bidhaa:", ["Bidhaa ya Kawaida (Idadi / pcs)", "Bidhaa ya Kipimo (Kg, Lita, Mita, n.k.)"])
+        jina = st.text_input("Jina la Bidhaa:").strip().capitalize()
+        aina = st.radio("Aina:", ["Kawaida (pcs)", "Kipimo (Kg, Lita, n.k.)"])
         if "Kipimo" in aina:
             c1, c2 = st.columns(2)
-            kipimo = c1.text_input("Andika Kipimo (mfano: Kg, Lita):", value="Kg").strip()
-            qty = c2.number_input(f"Idadi ya {kipimo} Zilizopo:", min_value=0.1, value=20.0, step=1.0)
+            kip = c1.text_input("Kipimo:", value="Kg").strip()
+            qty = c2.number_input("Idadi:", min_value=0.1, value=20.0, step=1.0)
         else:
+            kip, qty = "pcs", float(st.number_input("Idadi (pcs):", min_value=1, value=10, step=1))
+        if st.button("💾 Hifadhi Stoo", use_container_width=True, type="primary") and jina and kip:
+            if jina in st.session_state.stoo:
+                st.session_state.stoo[jina]["idadi"] += qty
+                st.session_state.stoo[jina]["kipimo"] = kip
+            else:
+                st.session_state.stoo[jina] = {"idadi": qty, "kipimo": kip}
+            st.session_state.hali_s = None
+            st.rerun()
+
+elif st.session_state.hali_s == "ondoa":
+    with st.container(border=True):
+        if st.session_state.stoo:
+            fb = st.selectbox("Chagua ya Kuondoa:", list(st.session_state.stoo.keys()))
+            if st.button("❌ Ondoa Kabisa", use_container_width=True):
+                del st.session_state.stoo[fb]
+                st.session_state.hali_s = None
+                st.rerun()
+
+with st.container(border=True):
+    st.subheader("📝 Rekodi Mauzo")
+    if st.session_state.stoo:
+        bidhaa = st.selectbox("Chagua Bidhaa:", list(st.session_state.stoo.keys()))
+        info = st.session_state.stoo[bidhaa]
+        kip_s = info.get("kipimo", "pcs")
+        baki_s = float(info.get("idadi", 0))
+        c1, c2 = st.columns(2)
+        idadi = float(c1.number_input("Idadi (pcs):", min_value=1, value=1)) if kip_s == "pcs" else c1.number_input(f"Kiasi ({kip_s}):", min_value=0.1, value=1.0, step=0.25)
+        bei = c2.number_input(f"Bei ya 1 {kip_s} (TZS):", min_value=0, value=0, step=500)
+        if bei > 0:
+            st.markdown(f"Stoo: **{baki_s:g} {kip_s}** | Thamani Stoo Yote: {buluu(baki_s * bei)}", unsafe_allow_html=True)
+        else:
+            st.caption(f"Stoo: **{baki_s:g} {kip_s}**")
+        if st.button("➕ Jumlisha Bidhaa", use_container_width=True, type="primary"):
+            if idadi > baki_s:
+                st.error(f"Stoo haitoshi! Zimebaki {baki_s:g} {kip_s}.")
+            elif bei > 0:
+                if u_info["hali"] != "VIP":
+                    st.session_state.users[uid]["majaribio"] += 1
+                    save_u(st.session_state.users)
+                mauzo = idadi * bei
+                st.session_state.stoo[bidhaa]["idadi"] -= idadi
+                st.session_state.sasa.append({"Muda": datetime.now(EAT).strftime("%Y-%m-%d %H:%M"), "Bidhaa": bidhaa, "Kiasi": idadi, "Kipimo": kip_s, "Bei": bei, "Mauzo": mauzo})
+                st.rerun()
+
+st.subheader("🟢 Mauzo ya Sasa")
+if not st.session_state.sasa:
+    st.info("Ubao ni mweupe (TZS 0).")
+else:
