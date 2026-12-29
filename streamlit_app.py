@@ -33,8 +33,8 @@ if 'sasa' not in st.session_state:
     st.session_state.sasa = []
 if 'historia' not in st.session_state:
     st.session_state.historia = pd.read_csv(FILE).to_dict('records') if os.path.exists(FILE) else []
-if 'onyesha_sajili' not in st.session_state:
-    st.session_state.onyesha_sajili = False
+if 'hali_sajili' not in st.session_state:
+    st.session_state.hali_sajili = None
 
 def buluu(x):
     return f'<span class="btn-buluu" style="background:#0066CC;color:white !important;padding:3px 8px;border-radius:6px;font-weight:bold;">TZS {x:,.0f}</span>'
@@ -52,43 +52,54 @@ st.markdown("""
 
 st.title("🧮 Daftari Kamili la Biashara")
 
-# Kitufe cha kufungua/kufunga sehemu ya Sajili Bidhaa (Bila Bei)
-if st.button("📦 Sajili Bidhaa / Ongeza au Ondoa Stoo", use_container_width=True):
-    st.session_state.onyesha_sajili = not st.session_state.onyesha_sajili
+# Vitufe viwili vikubwa pembeni kwa pembeni: Sajili Bidhaa & Ondoa Bidhaa
+col_btn1, col_btn2 = st.columns(2)
+with col_btn1:
+    if st.button("➕ Sajili Bidhaa", use_container_width=True):
+        st.session_state.hali_sajili = None if st.session_state.hali_sajili == "sajili" else "sajili"
+with col_btn2:
+    if st.button("🗑️ Ondoa Bidhaa", use_container_width=True):
+        st.session_state.hali_sajili = None if st.session_state.hali_sajili == "ondoa" else "ondoa"
 
-if st.session_state.onyesha_sajili:
+# Fomu ya Sajili Bidhaa
+if st.session_state.hali_sajili == "sajili":
     with st.container(border=True):
-        t1, t2 = st.tabs(["➕ Sajili / Ongeza", "🗑️ Ondoa Bidhaa"])
-        with t1:
-            jina = st.text_input("Jina la Bidhaa (mfano: Simu, Unga, Sukari):").strip().capitalize()
-            aina = st.radio("Aina ya Bidhaa:", ["Bidhaa ya Kawaida (Idadi / pcs)", "Bidhaa ya Kipimo (Kg, Lita, Mita, n.k.)"])
-            
-            if "Kipimo" in aina:
-                c1, c2 = st.columns(2)
-                kipimo = c1.text_input("Andika Kipimo (mfano: Kg, Lita, Mita):", value="Kg").strip()
-                qty = c2.number_input(f"Idadi ya {kipimo} Zilizopo:", min_value=0.1, value=20.0, step=1.0)
-            else:
-                kipimo = "pcs"
-                qty = float(st.number_input("Idadi Iliyopo (pcs):", min_value=1, value=10, step=1))
+        st.subheader("➕ Sajili / Ongeza Bidhaa Stoo")
+        jina = st.text_input("Jina la Bidhaa (mfano: Simu, Unga, Sukari):").strip().capitalize()
+        aina = st.radio("Aina ya Bidhaa:", ["Bidhaa ya Kawaida (Idadi / pcs)", "Bidhaa ya Kipimo (Kg, Lita, Mita, n.k.)"])
+        
+        if "Kipimo" in aina:
+            c1, c2 = st.columns(2)
+            kipimo = c1.text_input("Andika Kipimo (mfano: Kg, Lita, Mita):", value="Kg").strip()
+            qty = c2.number_input(f"Idadi ya {kipimo} Zilizopo:", min_value=0.1, value=20.0, step=1.0)
+        else:
+            kipimo = "pcs"
+            qty = float(st.number_input("Idadi Iliyopo (pcs):", min_value=1, value=10, step=1))
 
-            if st.button("💾 Sajili / Hifadhi Kwenye Stoo", use_container_width=True):
-                if jina and kipimo:
-                    if jina in st.session_state.stoo:
-                        st.session_state.stoo[jina]["idadi"] += qty
-                        st.session_state.stoo[jina]["kipimo"] = kipimo
-                    else:
-                        st.session_state.stoo[jina] = {"idadi": qty, "kipimo": kipimo}
-                    st.session_state.onyesha_sajili = False
-                    st.rerun()
+        if st.button("💾 Hifadhi Kwenye Stoo", use_container_width=True, type="primary"):
+            if jina and kipimo:
+                if jina in st.session_state.stoo:
+                    st.session_state.stoo[jina]["idadi"] += qty
+                    st.session_state.stoo[jina]["kipimo"] = kipimo
                 else:
-                    st.warning("⚠️ Tafadhali jaza jina la bidhaa na kipimo.")
-        with t2:
-            if st.session_state.stoo:
-                futa_b = st.selectbox("Chagua Bidhaa ya Kuondoa:", list(st.session_state.stoo.keys()))
-                if st.button("🗑️ Ondoa Bidhaa Kabisa", use_container_width=True):
-                    del st.session_state.stoo[futa_b]
-                    st.session_state.onyesha_sajili = False
-                    st.rerun()
+                    st.session_state.stoo[jina] = {"idadi": qty, "kipimo": kipimo}
+                st.session_state.hali_sajili = None
+                st.rerun()
+            else:
+                st.warning("⚠️ Tafadhali jaza jina la bidhaa na kipimo.")
+
+# Fomu ya Ondoa Bidhaa
+elif st.session_state.hali_sajili == "ondoa":
+    with st.container(border=True):
+        st.subheader("🗑️ Ondoa Bidhaa Kwenye Orodha")
+        if st.session_state.stoo:
+            futa_b = st.selectbox("Chagua Bidhaa ya Kuondoa:", list(st.session_state.stoo.keys()))
+            if st.button("❌ Thibitisha Kuondoa Bidhaa Hii", use_container_width=True):
+                del st.session_state.stoo[futa_b]
+                st.session_state.hali_sajili = None
+                st.rerun()
+        else:
+            st.info("Hakuna bidhaa iliyobaki kwenye stoo ya kufuta.")
 
 with st.container(border=True):
     st.subheader("📝 Rekodi Mauzo")
@@ -108,7 +119,6 @@ with st.container(border=True):
             
         bei = c2.number_input(f"Bei ya 1 {kipimo_sasa} (TZS):", min_value=0, value=0, step=500)
         
-        # Kuonyesha stoo iliyopo na jumla ya thamani ya pesa ya stoo yote iliyopo
         if bei > 0:
             thamani_stoo_yote = stoo_baki * bei
             st.markdown(f"Stoo iliyopo: **{stoo_baki:g} {kipimo_sasa}** &nbsp;|&nbsp; Jumla ya Pesa ya Stoo Yote ({stoo_baki:g} {kipimo_sasa}): {buluu(thamani_stoo_yote)}", unsafe_allow_html=True)
@@ -182,9 +192,3 @@ with st.expander("🧹 Futa Rekodi Zote na Kuanza Upya"):
             st.session_state.sasa = []
             st.session_state.historia = []
             if os.path.exists(FILE):
-                os.remove(FILE)
-            st.rerun()
-        else:
-            st.error("Tafadhali weka tiki (✓) kwenye kisanduku cha kuthibitisha hapo juu kwanza.")
-
-# --- MWISHO WA KODI ---
