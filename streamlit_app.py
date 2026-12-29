@@ -213,7 +213,6 @@ if len(st.session_state.kumbukumbu_zilizofungwa) > 0:
             JUMLA YA FAIDA YOTE: {kitufe_buluu(jumla_faida_historia)}
         </div>
     """, unsafe_allow_html=True)
-    
         csv = df_hist.to_csv(index=False).encode('utf-8')
     st.download_button(
         label="📥 Pakua Ripoti Kuu (Excel / CSV)",
